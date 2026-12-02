@@ -1,0 +1,111 @@
+================================================================================
+  UnityAutoTranslateSlovak+Fonts v1.0 – KOMUNITNÝ NÁSTROJ PRE SK/CZ PREKLADY
+================================================================================
+
+AKO UMIESTNIŤ NÁSTROJ
+---------------------
+Obsah tohto balíka (všetky .bat súbory spolu s priečinkom `src_sk\`) vložte priamo
+do priečinka hry s názvom `GameName_Data` (prípadne do hlavného priečinka hry).
+
+Príklad umiestnenia:
+  ...\Beyond the Map\Beyond the Map_Data\1_SPUSTIT_PREKLADAC_AUTO.bat
+  ...\Beyond the Map\Beyond the Map_Data\src_sk\...
+
+POŽIADAVKY
+----------
+- Nainštalovaný Python 3.11 alebo novší (https://www.python.org/downloads/ – pri
+  inštalácii zaškrtnite "Add Python to PATH").
+- Pre základný export, validáciu a import textov netreba ŽIADNE externé knižnice!
+- Ak chcete upravovať alebo nahrádzať fonty (TTF, SDF alebo bitmapové atlasy),
+  spustite raz `0_INSTALACIA_KNIZNIC.bat` (nainštaluje `fonttools`, `pillow` a `lz4`).
+
+================================================================================
+  PREHĽAD SPÚŠŤAČOV (.BAT SÚBORY)
+================================================================================
+
+1. 1_SPUSTIT_PREKLADAC_AUTO.bat  (Hlavný spúšťač – 1. beh / 2. beh)
+-------------------------------------------------------------------
+Funguje automaticky podľa stavu súborov v priečinku:
+
+  * 1. BEH (EXTRAKCIA TEXTOV):
+    Ak v priečinku ešte neexistujú súbory `original.txt` a `preklad.txt`,
+    nástroj prehľadá dáta hry (`*.assets`, `*.bundle`, textové súbory),
+    ponúkne zoznam nájdených textových tabuliek (napr. `enUS`) a vytvorí:
+      - `original.txt` (referenčný anglický originál – NEUPRAVUJTE HO!)
+      - `preklad.txt`  (súbor určený na váš slovenský / český preklad)
+      - `konfiguracia_prekladu.json` (technické mapovanie pre spätný import)
+
+  * 2. BEH (KONTROLA + ZÁLOHA + IMPORT DO HRY):
+    Keď preložíte texty v `preklad.txt` (alebo vložíte externý `translated.txt`)
+    a znova spustíte `1_SPUSTIT_PREKLADAC_AUTO.bat`:
+      1. Overí sa striktná zhoda počtu riadkov (1:1) voči `original.txt`.
+      2. Overí sa zachovanie všetkých herných premenných `{0}`, `{SpellName}`
+         a formátovacích značiek `<color=...>`, `</color>`, `<sprite ...>`.
+      3. Pôvodné anglické súbory hry sa automaticky zazálohujú do `Backup\`.
+      4. Preklad sa bezpečne zapíše do hry s prepočtom UTF-8 dĺžok a offsetov.
+
+2. 2_SKONTROLOVAT_PREKLAD.bat  (Bezpečná kontrola pred importom)
+----------------------------------------------------------------
+Kedykoľvek počas prekladania skontroluje `preklad.txt` (alebo `translated.txt`)
+voči `original.txt`:
+  - odhalí chýbajúce alebo pridané riadky (posun prekladu),
+  - vypíše presné čísla riadkov s pokazenou premennou `{...}` alebo značkou `<...>`,
+  - skontroluje čistotu UTF-8 kódovania (upozorní na pokazené znaky Mojibake)
+    a vypíše prehľad použitej slovenskej a českej diakritiky.
+
+3. 3_UPRAVIT_FONTY_SK_CZ.bat  (Voliteľná úprava herných fontov – SK + CZ súčasne!)
+----------------------------------------------------------------------------------
+Použite iba pri hrách, v ktorých sa mäkčene/dĺžne zobrazujú ako štvorčeky.
+Pri akejkoľvek úprave fontov nástroj VŽDY SÚČASNE pridáva kompletnú SLOVENSKÚ
+aj ČESKÚ sadu znakov vrátane diakritických znamienok:
+  - SK + CZ písmená : ľščťžýáíéóäúôňďŕĺ + ĽŠČŤŽÝÁÍÉÓÄÚÔŇĎŔĹ + ěůř + ĚŮŘ (40 znakov)
+  - Znamienka       : ´ (dlžeň), ˇ (mäkčeň), ˆ (vokáň), ¨ (prehláska), ˚ (krúžok)
+
+Ponúka 4 možnosti:
+  [1] Automaticky doplniť chýbajúce SK+CZ znaky a diakritiku do TTF fontov hry,
+      zazálohovať originál do `Backup\` a rovno ich naimportovať späť do hry.
+  [2] Iba analyzovať všetky fonty v hre (vypíše, ktorým fontom chýba SK/CZ).
+  [3] Vyexportovať `.ttf` fonty (už obohatené o SK+CZ znaky) do `fonty_export\`
+      na prípadné ručné doladenie vo FontForge.
+  [4] Naimportovať ručne upravené fonty z `fonty_export\` späť do hry (vždy s
+      kontrolou a doplnením kompletnej SK+CZ sady).
+
+4. 4_OBNOVIT_ZALOHU_ORIGINALU.bat  (Návrat k pôvodným súborom hry)
+------------------------------------------------------------------
+Jedným kliknutím vráti pôvodné nemenné anglické súbory zo zálohy `Backup\`
+späť do hry.
+
+5. 5_NAHRADIT_FONTY.bat  (Univerzálna náhrada fontov – TTF, statické SDF aj bitmapové atlasy)
+----------------------------------------------------------------------------------------
+Namiesto zásahu do pôvodných fontov vymení alebo prepne neúplné fonty tak, aby
+vždy podporovali kompletnú SK + CZ sadu (40/40) aj slovenskú interpunkciu.
+Všetky pôvodné súbory ostávajú bezpečne zálohované v `Backup\`.
+
+Ponúka 11 možností:
+  [1] Automaticky nahradiť neúplné TTF fonty (ktorým chýba SK/CZ) štandardným
+      Roboto / Roboto Condensed / Roboto Mono a prispôsobiť im riadkovanie.
+  [2] Iba zobraziť plán náhrady a vytvoriť `mapovanie_fontov.json` na prípadné
+      ručné upravenie priradení – do hry sa nič nezapíše.
+  [3] Nahradiť VŠETKY TTF fonty hry rodinou Roboto / Roboto Mono.
+  [4] Obnoviť pôvodné TTF fonty zo zálohy `Backup\` (preklad textov ostane).
+  [5] Pridať globálny SK+CZ záložný font pre statické TMP SDF fonty
+      (upraví `TMP Settings` v `resources.assets`).
+  [6] Obnoviť pôvodné `TMP Settings` (zrušiť SDF fallback bez straty prekladu).
+  [7] Prepnúť statický `TMP_FontAsset` na `Dynamic` alebo `DynamicOS` (Arial SK+CZ)
+      a pridať ho do `TMP Settings` (pre hry bez akéhokoľvek dynamického SDF fontu).
+  [8] Obnoviť prepnuté statické `TMP_FontAsset` objekty zo zálohy `Backup\`.
+  [9] Nahradiť bitmapové fonty (`BMFont` .fnt+.png / TextAsset+Texture2D a Unity
+      Legacy Bitmap Font s `m_CharacterRects`) novým Roboto SK+CZ atlasom (vyžaduje Pillow).
+  [10] Obnoviť pôvodné bitmapové fonty a atlasy zo zálohy `Backup\`.
+  [11] Iba vyhľadať a zanalyzovať bitmapové / BMFont fonty v hre (bez zápisu).
+
+================================================================================
+  DÔLEŽITÉ PRAVIDLÁ PRE PREKLADATEĽOV
+================================================================================
+- V súbore `original.txt` nikdy nič nemeňte.
+- V súbore `preklad.txt` (resp. `translated.txt`) nemažte ani nepridávajte riadky.
+  Viacriadkové texty v hre sú zapísané na jednom riadku pomocou značky `\n` –
+  túto značku `\n` ponechajte na jednom riadku aj v preklade!
+- Herné premenné v zložených zátvorkách (napr. `{0}`, `{SpellName}`) neprekladajte!
+- Súbor `konfiguracia_prekladu.json` a priečinok `Backup\` ponechajte na mieste.
+================================================================================
